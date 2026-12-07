@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PCT Rush HQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Text:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tidy internal tool for a rush team; fast to read essays and score.
+   IDEA: the chapter's own review desk — a navy sidebar like the mockup, white paper cards.
+   PICTURE: the working tool itself: applicant essays and a 1–10 score row front and centre.
+   COLOUR and TYPE: PCT navy #13294B dominant, steel blue support, delibs green for slides; Libre Caslon for the PCT mark, Inter for everything else.
+   LAYOUT: sidebar + main; review = essays column + info rail; stacks under 900px. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F5F9,#0D1522);--card:light-dark(#FFFFFF,#152036);--ink:light-dark(#14213A,#E5EBF4);--mut:light-dark(#5F6B7E,#9AA7BB);
+--line:light-dark(#DCE2EB,#26344D);--soft:light-dark(#EEF2F8,#1B2942);--navy:#13294B;--btn:light-dark(#21407A,#4F79C0);--steel:#7BA0C4;
+--ok:light-dark(#1E7A4C,#5CC48E);--okbg:light-dark(#E3F3EA,#173528);--warn:light-dark(#A15C00,#E7A853);--warnbg:light-dark(#FDF1DE,#3A2A12);--red:light-dark(#B3261E,#F08A82);--pill:light-dark(#E2EAF6,#22355A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:var(--navy);color:#fff;display:flex;flex-direction:column;padding:22px 16px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;font-size:19px;margin:0 6px 26px}.brand b{font:700 30px/1 'Libre Caslon Text',serif;letter-spacing:.5px}.brand i{width:1px;height:28px;background:#ffffff55}
+.nav a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:8px;color:#D5DEEC;text-decoration:none;font-weight:500;margin-bottom:2px}
+.nav a:hover{background:#ffffff14}.nav a.on{background:#ffffff1f;color:#fff}.nav svg{width:19px;height:19px;flex:none}
+.me{margin-top:auto;border-top:1px solid #ffffff2a;padding-top:16px}.me label{font-size:12px;color:#AEBBD0;display:block;margin-bottom:6px}
+.me select{width:100%;background:#1E3760;border:1px solid #ffffff33;border-radius:8px;padding:9px;color:#fff;min-height:44px}
+main{padding:clamp(18px,3vw,36px);max-width:1320px;width:100%}
+h1{font-size:30px;line-height:1.1;margin:0 0 6px;text-wrap:balance}.sub{color:var(--mut);margin:0 0 22px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.rail{display:grid;gap:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px}
+.btn.fi{border:1.5px solid var(--steel);color:var(--btn);background:light-dark(#F2F7FC,#16243B)}.btn.fi::before{content:"↑";font-weight:700}.btn.fi.rfi{border-color:#D9786C;color:#B42318;background:light-dark(#FDF4F3,#2A1A1A)}.btn.pri{background:var(--btn);border-color:var(--btn);color:#fff}.btn.red{color:var(--red);border-color:currentColor;background:transparent}
+.btn:disabled{opacity:.45;cursor:default}.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.sc:focus-visible{outline:3px solid var(--steel);outline-offset:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.ctr{text-align:center}.ctr b{display:block}.ctr small{color:var(--mut)}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.who h2{font-size:24px;margin:0}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;background:var(--pill);font-size:12px;font-weight:600;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.gies{background:var(--navy);color:#fff}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 16px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.essay{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.essay header{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px}.essay header small{color:var(--mut);white-space:nowrap}
+.essay p{margin:0;background:var(--soft);border-radius:8px;padding:12px 14px;white-space:pre-wrap;font-size:15px;line-height:1.6}
+.scores{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.sc{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.sc.on{background:var(--btn);border-color:var(--btn);color:#fff}
+textarea,input[type=text],input[type=number],input:not([type]),select.in{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:var(--card);font-size:16px}
+textarea{min-height:70px;resize:vertical}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}
+dl{margin:0}dt{color:var(--mut);font-size:13px;margin-top:10px}dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 4px}.meter i{display:block;height:100%;background:var(--btn)}
+.tip{background:var(--pill);border:0}.tip p{margin:4px 0 0;font-size:13px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stat b{display:block;font-size:30px;line-height:1.1}.stat span{color:var(--mut);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row label{font-size:13px;color:var(--mut);display:grid;gap:4px}.row label.btn{display:inline-flex;color:inherit;font-size:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.seg button{border:0;background:var(--card);padding:9px 14px;min-height:40px;cursor:pointer;font-weight:600;font-size:14px}.seg button.on{background:var(--btn);color:#fff}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:600;font-size:12.5px;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.cut td{border-bottom:2px dashed var(--btn)}
+.dt input[data-f=name]{min-width:160px;font-weight:600}.dt input[data-f=major],.dt input[data-f=fInt],.dt input[data-f=xInt]{min-width:170px}.dt input{border:1px solid transparent;background:transparent;padding:6px;font-size:14px;min-width:90px;border-radius:6px}.dt input:hover,.dt input:focus{border-color:var(--line);background:var(--card)}
+.dt tr.sel td{background:var(--soft)}.dt tr.flag td:first-child{box-shadow:inset 4px 0 0 #B42318}.dt tr.flag input[data-f=redflag]{color:#B42318;font-weight:600}.slide .bdg.rfb{right:auto;left:6%;background:#B42318;color:#fff;border-color:#B42318}
+.thumb{width:40px;height:40px;border-radius:6px;object-fit:cover;background:var(--soft);display:block}
+.empty{text-align:center;padding:44px 20px;color:var(--mut)}.empty h2{color:var(--ink)}
+.note{font-size:13px;color:var(--mut)}.err{color:var(--red);font-size:13px}
+.slide{aspect-ratio:16/9;background:#D9EAD3;color:#000;border:1px solid #c5d3c0;position:relative;font-family:'Times New Roman',Times,serif;container-type:inline-size;overflow:hidden}
+.slide .nm{position:absolute;top:5%;left:0;right:0;text-align:center;font-size:4.2cqw}
+.slide .bdg{position:absolute;top:4%;right:6%;width:19%;height:11%;background:#F3F0EA;border:1px solid #A0A0A0;display:grid;place-items:center;font:700 1.9cqw Arial,sans-serif}
+.slide .tx{position:absolute;top:21%;left:8%;width:48%;font-size:2.05cqw;line-height:1.38}.slide .tx p{margin:0}.slide .tx .gap{height:1.2em}
+.slide .ph{position:absolute;top:21%;left:59.5%;width:33.5%;height:59%;background:#c9d6c4;display:grid;place-items:center;font:1.6cqw Arial;color:#5d6b58}
+.slide .ph img{width:100%;height:100%;object-fit:cover}
+.slide .rf{position:absolute;top:84.5%;left:59.5%;width:33.5%;text-align:center;font-size:2cqw}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.map{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}
+.checks{display:grid;gap:6px;max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:10px}.checks label{display:flex;gap:8px;align-items:flex-start;font-size:14px}
+.stack-s{display:grid;gap:18px}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:16px;z-index:9}.modal.on{display:grid}
+.modal .card{max-width:440px;width:100%}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;font-weight:500;opacity:0;transition:opacity .25s;pointer-events:none;z-index:10}.toast.on{opacity:1}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:14px}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:1050px){.grid,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px}.brand{margin:0 10px 0 4px}.nav{display:flex;flex-wrap:wrap}.me{margin:0;border:0;padding:0;flex:1 1 180px}.me label{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><b>PCT</b><i></i><span>Rush HQ</span></div>
+    <nav class="nav">
+      <a href="#review" data-v="review"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Review</a>
+      <a href="#progress" data-v="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progress</a>
+      <a href="#delibs" data-v="delibs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="13" rx="1"/><path d="M8 21h8"/></svg>Delibs</a>
+      <a href="#setup" data-v="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Setup</a>
+    </nav>
+    <p style="font-size:12px;color:#AEBBD0;margin:0 0 12px;line-height:1.4">Demo mode · data is saved in this browser only</p><div class="me"><label for="meSel">Reviewing as</label><select id="meSel"><option value="">Choose your name…</option></select></div>
+  </aside>
+  <main id="main"><h1>Rush HQ</h1><p class="sub">Loading applications…</p></main>
+</div>
+<div class="modal" id="modal"><div class="card"><h2 id="mTitle"></h2><p id="mBody" class="note"></p><div class="foot"><button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mYes">Confirm</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/* Rush HQ standalone (demo mode): data is saved in this browser only. */
+(()=>{const K='rhq-doc:',subs=new Set();
+const all=()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(K))try{o[k.slice(K.length)]=JSON.parse(localStorage.getItem(k))}catch(e){}}return o};
+const snap=(p,v)=>({id:p.split('/').pop(),exists:v!==undefined,data:()=>v});
+const fire=()=>setTimeout(()=>subs.forEach(f=>f()),0);
+const err=c=>Object.assign(new Error(c),{code:c});
+const doc=p=>({id:p.split('/').pop(),path:p,
+ get:async()=>{const r=localStorage.getItem(K+p);return snap(p,r?JSON.parse(r):undefined)},
+ set:async d=>{try{localStorage.setItem(K+p,JSON.stringify(d))}catch(e){throw err('quota_exceeded')}fire()},
+ delete:async()=>{localStorage.removeItem(K+p);fire()},
+ onSnapshot:n=>{const f=()=>{const r=localStorage.getItem(K+p);n(snap(p,r?JSON.parse(r):undefined))};subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}});
+const col=c=>({doc:id=>doc(c+'/'+id),onSnapshot:n=>{const f=()=>{const a=all();const docs=Object.keys(a).filter(k=>k.startsWith(c+'/')&&k.split('/').length===2).map(k=>snap(k,a[k]));n({docs,size:docs.length,empty:!docs.length})};subs.add(f);setTimeout(f,0);return()=>subs.delete(f)}});
+addEventListener('storage',e=>{if(e.key&&e.key.startsWith(K))fire()});
+/* headshots: shrunk to 400px JPEG and kept in this browser */
+const shrink=f=>new Promise((res,rej)=>{const img=new Image();const u=URL.createObjectURL(f);img.onload=()=>{const s=Math.min(1,400/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',0.82))};img.onerror=rej;img.src=u});
+const assets={upload:async f=>{const id='img-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const d=await shrink(f);try{localStorage.setItem('rhq-img:'+id,d)}catch(e){throw err('quota_exceeded')}return{id}}};
+window.rhqImg=id=>{try{return localStorage.getItem('rhq-img:'+id)||''}catch(e){return ''}};
+const downloads={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return{status:'saved'}}};
+window.claude={use:async n=>n==='db'?{doc,collection:col}:n==='assets'?assets:n==='downloads'?downloads:null};
+})();
+
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,80)||'x';
+const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const words=s=>String(s||'').trim().split(/\s+/).filter(Boolean).length;
+const fmt=(n,d=2)=>n==null||isNaN(n)?'—':(+n).toFixed(d).replace(/\.?0+$/,'')||'0';
+const DEF_GIES=['accountancy','accounting','finance','information systems','management','marketing','operations','supply chain','entrepreneurship','business'];
+const S={db:null,assets:null,dl:null,apps:{},reviews:{},delibs:{},cfg:{roster:[],gies:DEF_GIES,cut:{mode:'combined',n:8,ng:6,nn:2},deck:{split:true,top:10,bottom:20}},
+  loaded:false,view:'review',idx:0,filter:'todo',draft:{},sel:null,imp:null,portal:null,pool:'all',pend:false};
+let me='';try{me=localStorage.getItem('rh-me')||''}catch(e){}
+
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2400)}
+function ask(title,body,yes='Confirm'){return new Promise(res=>{$('#mTitle').textContent=title;$('#mBody').textContent=body;$('#mYes').textContent=yes;$('#modal').classList.add('on');
+  const done=v=>{$('#modal').classList.remove('on');$('#mYes').onclick=$('#mNo').onclick=null;res(v)};$('#mYes').onclick=()=>done(true);$('#mNo').onclick=()=>done(false)})}
+function libs(src,glob){return window[glob]?Promise.resolve(window[glob]):new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=()=>res(window[glob]);s.onerror=()=>rej(new Error('Could not load '+glob));document.head.appendChild(s)})}
+const XLSXlib=()=>libs('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','XLSX');
+const PPTlib=()=>libs('https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js','PptxGenJS');
+async function readTable(file){const X=await XLSXlib();const wb=X.read(await file.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
+  const rows=X.utils.sheet_to_json(ws,{header:1,defval:'',raw:false});const head=(rows.shift()||[]).map(h=>String(h).trim());
+  return {head,rows:rows.filter(r=>r.some(c=>String(c).trim())).map(r=>Object.fromEntries(head.map((h,i)=>[h,String(r[i]??'').trim()])))}}
+
+/* ---------- derived ---------- */
+const roster=()=>S.cfg.roster||[];
+function isGies(a){if(!a)return false;if(a.pool==='gies')return true;if(a.pool==='non')return false;const m=(a.major||'').toLowerCase();return (S.cfg.gies||DEF_GIES).some(k=>k&&m.includes(k.toLowerCase()))}
+function revsFor(id){return Object.values(S.reviews).filter(r=>r.appId===id&&r.score)}
+function stats(a){const rs=revsFor(a.id);const avg=rs.length?rs.reduce((s,r)=>s+r.score,0)/rs.length:null;return {rs,avg,done:rs.length}}
+function ranked(){const list=Object.values(S.apps).map(a=>({a,...stats(a),g:isGies(a)}));
+  list.sort((x,y)=>(y.avg??-1)-(x.avg??-1)||x.a.name.localeCompare(y.a.name));
+  const c=S.cfg.cut||{};let gi=0,ni=0;list.forEach((r,i)=>{r.rank=i+1;r.prank=r.g?++gi:++ni;
+    r.adv=r.avg!=null&&(c.mode==='split'?(r.g?r.prank<=+c.ng:r.prank<=+c.nn):r.rank<=+c.n)});return list}
+function myApps(){return Object.values(S.apps).filter(a=>(a.reviewers||[]).includes(me)).sort((x,y)=>x.name.localeCompare(y.name))}
+const myRev=id=>S.reviews[id+'__'+slug(me)];
+
+/* ---------- db ---------- */
+async function setDoc(path,data){if(!S.db){toast('Saving is unavailable in this view');throw new Error('no db')}
+  try{await S.db.doc(path).set(data)}catch(e){toast(e.code==='quota_exceeded'?'Storage is full — clear old data in Setup':'Could not save — check you have edit access');throw e}}
+async function delDoc(path){if(S.db)await S.db.doc(path).delete()}
+function listen(col,key,cb){return S.db.collection(col).onSnapshot(q=>{const o={};q.docs.forEach(d=>{o[d.id]={id:d.id,...d.data()}});S[key]=o;cb&&cb();S.loaded=true;clearTimeout(S.lt);render()},e=>{toast('Live updates stopped ('+e.code+')')})}
+
+/* ---------- assignment ---------- */
+async function assignAll(){const R=roster();if(R.length<2){toast('Add at least 2 rush team members in Setup');return}
+  const load=Object.fromEntries(R.map(n=>[n,0]));Object.values(S.apps).forEach(a=>(a.reviewers||[]).forEach(n=>{if(n in load)load[n]++}));let changed=0;const out={};
+  for(const a of Object.values(S.apps).sort((x,y)=>x.id.localeCompare(y.id))){const cur=(a.reviewers||[]).filter(n=>R.includes(n));const rec=a.recused||[];
+    while(cur.length<2){const c=R.filter(n=>!cur.includes(n)&&!rec.includes(n)).sort((x,y)=>load[x]-load[y]||Math.random()-.5)[0];if(!c)break;cur.push(c);load[c]++}
+    out[a.id]=cur;if(cur.join('|')!==(a.reviewers||[]).join('|')){const {id,...body}=a;await setDoc('apps/'+id,{...body,reviewers:cur});changed++}}
+  toast(changed?`Assigned reviewers to ${changed} application${changed>1?'s':''}`:'Everyone already has 2 reviewers');return out}
+async function recuse(a){const ok=await ask('Reassign this application?',`You'll be removed as a reviewer for ${a.name}, and another rush team member will take your spot.`,'Reassign');if(!ok)return;
+  const R=roster();const load=Object.fromEntries(R.map(n=>[n,0]));Object.values(S.apps).forEach(x=>(x.reviewers||[]).forEach(n=>{if(n in load)load[n]++}));
+  const rec=[...new Set([...(a.recused||[]),me])];const cur=(a.reviewers||[]).filter(n=>n!==me);
+  const c=R.filter(n=>!cur.includes(n)&&!rec.includes(n)).sort((x,y)=>load[x]-load[y]||Math.random()-.5)[0];if(c)cur.push(c);
+  const {id,...body}=a;await setDoc('apps/'+id,{...body,reviewers:cur,recused:rec});if(myRev(id))await delDoc('reviews/'+id+'__'+slug(me));
+  toast(c?`Reassigned to ${c}`:'Removed you — no one else is free to take it');render()}
+
+/* ---------- views ---------- */
+function render(){const v=S.view;document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  const sel=$('#meSel');const opts='<option value="">Choose your name…</option>'+roster().map(n=>`<option${n===me?' selected':''}>${esc(n)}</option>`).join('');if(sel.innerHTML!==opts)sel.innerHTML=opts;
+  const ae=document.activeElement;if(ae&&$('#main').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.type!=='file'&&ae.type!=='radio'){S.pend=true;return}
+  S.pend=false;const m=$('#main');
+  if(!S.db){m.innerHTML=`<h1>Rush HQ</h1><p class="sub">${S.loaded===false&&S.tried?'Shared data can\'t be reached in this view. Open the artifact on claude.ai while signed in.':'Connecting…'}</p>`;return}
+  m.innerHTML=(v==='progress'?vProgress:v==='delibs'?vDelibs:v==='setup'?vSetup:vReview)();bind[v]&&bind[v]()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.pend)render()},0));
+
+function vReview(){S.cur=null;const all=myApps();
+  if(!Object.keys(S.apps).length)return `<h1>Application Review</h1><div class="card empty"><h2>No applications yet</h2><p>Import the Google Form responses in Setup, or load sample data to try it out.</p><a class="btn pri" href="#setup">Go to Setup</a></div>`;
+  if(!me)return `<h1>Application Review</h1><div class="card empty"><h2>Who's reviewing?</h2><p>Pick your name under "Reviewing as" to see the applications assigned to you.</p></div>`;
+  const list=S.filter==='todo'?all.filter(a=>!myRev(a.id)):all;const doneN=all.filter(a=>myRev(a.id)).length;
+  const head=`<h1>Application Review</h1><p class="sub">Read each applicant's essays, give one overall score out of 10, and move to the next application.</p>`;
+  const tabs=`<div class="seg" style="margin-bottom:14px"><button data-f="todo" class="${S.filter==='todo'?'on':''}">To review (${all.length-doneN})</button><button data-f="all" class="${S.filter==='all'?'on':''}">All assigned (${all.length})</button></div>`;
+  if(!list.length)return head+tabs+`<div class="card empty"><h2>${all.length?'All done':'Nothing assigned yet'}</h2><p>${all.length?`You've reviewed all ${all.length} of your applications. Nice work.`:'Ask whoever runs Setup to assign reviewers.'}</p></div>`;
+  S.idx=Math.min(S.idx,list.length-1);const a=list[S.idx];const r=myRev(a.id);const d=S.draft[a.id]||{score:r?.score||0,comment:r?.comment||''};S.draft[a.id]=d;S.cur=a;
+  const g=isGies(a);const other=(a.reviewers||[]).filter(n=>n!==me);
+  return head+tabs+`<div class="grid"><section class="card">
+   <div class="bar"><button class="btn" id="prev" ${S.idx?'':'disabled'}>← Previous</button><div class="ctr"><b>${S.idx+1} of ${list.length}</b><small>${S.filter==='todo'?'left to review':'applications assigned'}</small></div><button class="btn pri" id="next" ${S.idx<list.length-1?'':'disabled'}>Next →</button></div>
+   <div class="who"><h2>${esc(a.name)}</h2><span class="pill ${r?'ok':''}">${r?'Reviewed':'Not reviewed'}</span><span class="pill ${g?'gies':''}">${g?'Gies':'Non-Gies'}</span></div>
+   <div class="meta">${a.year?`<span>${esc(a.year)}</span>`:''}${a.major?`<span>${esc(a.major)}</span>`:''}${a.email?`<span>${esc(a.email)}</span>`:''}</div>
+   ${(a.essays||[]).map((e,i)=>`<article class="essay"><header><h3>Essay ${i+1}: ${esc(e.q)}</h3><small>${words(e.a)} words</small></header><p>${esc(e.a)||'<em>No response</em>'}</p></article>`).join('')}
+   <h3 style="margin-top:6px">Overall score (out of 10)</h3><div class="scores" role="radiogroup" aria-label="Overall score">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="sc ${d.score===n?'on':''}" data-s="${n}" role="radio" aria-checked="${d.score===n}">${n}</button>`).join('')}</div>
+   <label class="note" for="cmt">Comments (optional)</label><textarea id="cmt" placeholder="Anything the other reviewer or delibs should know…">${esc(d.comment)}</textarea>
+   <div class="foot"><button class="btn red" id="know">I know this person — reassign</button><button class="btn pri" id="save" ${d.score?'':'disabled'}>${r?'Update score':'Save'} & next →</button></div></section>
+  <aside class="rail"><div class="card"><h2>Applicant information</h2><dl><dt>Name</dt><dd>${esc(a.name)}</dd>${a.email?`<dt>Email</dt><dd>${esc(a.email)}</dd>`:''}<dt>Year</dt><dd>${esc(a.year||'—')}</dd><dt>Major</dt><dd>${esc(a.major||'—')}</dd><dt>Pool</dt><dd>${g?'Gies':'Non-Gies'}</dd><dt>Other reviewer</dt><dd>${esc(other.join(', ')||'Not assigned yet')}</dd></dl></div>
+   <div class="card"><h2>Your progress</h2><div class="meter"><i style="width:${all.length?doneN/all.length*100:0}%"></i></div><span class="note">${doneN} of ${all.length} reviewed</span></div>
+   <div class="card tip"><h3>Tips for reviewers</h3><p>Score the whole application, not one essay. Be consistent: an 8 should mean the same thing on your first app and your last. If you know the applicant personally, reassign it so reviews stay unbiased.</p></div></aside></div>`}
+const bind={};
+bind.review=()=>{const a=S.cur;document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.filter=b.dataset.f;S.idx=0;render()});if(!a)return;
+  $('#prev').onclick=()=>{S.idx--;render();scrollTo(0,0)};$('#next').onclick=()=>{S.idx++;render();scrollTo(0,0)};
+  document.querySelectorAll('.sc').forEach(b=>b.onclick=()=>{S.draft[a.id].score=+b.dataset.s;render()});
+  $('#cmt').oninput=e=>{S.draft[a.id].comment=e.target.value};$('#know').onclick=()=>recuse(a);
+  $('#save').onclick=async()=>{const d=S.draft[a.id];const was=!!myRev(a.id);
+    await setDoc('reviews/'+a.id+'__'+slug(me),{appId:a.id,reviewer:me,score:d.score,comment:d.comment.trim(),at:Date.now()});delete S.draft[a.id];
+    toast('Saved');if(S.filter==='all'||was)S.idx++;render();scrollTo(0,0)}};
+
+function vProgress(){const L=ranked();const c=S.cfg.cut;const tot=L.length;const full=L.filter(r=>r.done>=2).length;const revs=L.reduce((s,r)=>s+r.done,0);
+  const show=L.filter(r=>S.pool==='all'||(S.pool==='gies')===r.g);
+  if(!tot)return `<h1>Progress</h1><div class="card empty"><h2>No applications yet</h2><p>Import applications in Setup.</p></div>`;
+  const adv=L.filter(r=>r.adv).length;const load={};roster().forEach(n=>load[n]={a:0,d:0});Object.values(S.apps).forEach(a=>(a.reviewers||[]).forEach(n=>{if(load[n]){load[n].a++;if(S.reviews[a.id+'__'+slug(n)])load[n].d++}}));
+  let lastAdv=-1;show.forEach((r,i)=>{if(r.adv)lastAdv=i});
+  return `<h1>${full===tot?'Every application is fully reviewed':`${full} of ${tot} applications fully reviewed`}</h1><p class="sub">Rankings update live as the rush team saves scores. Each application needs 2 reviews.</p>
+  <div class="stats"><div class="card stat"><b>${tot}</b><span>applications</span></div><div class="card stat"><b>${Math.round(revs/(tot*2)*100)}%</b><span>of ${tot*2} reviews done</span></div><div class="card stat"><b>${adv}</b><span>above the cutoff</span></div><div class="card stat"><b>${L.filter(r=>r.g).length} / ${L.filter(r=>!r.g).length}</b><span>Gies / non-Gies</span></div></div>
+  <div class="card" style="margin-bottom:18px"><h2>Cutoff</h2><div class="row"><div class="seg"><button data-m="combined" class="${c.mode!=='split'?'on':''}">One pool</button><button data-m="split" class="${c.mode==='split'?'on':''}">Split by pool</button></div>
+   ${c.mode==='split'?`<label>Gies spots<input type="number" min="0" id="cng" value="${+c.ng||0}" style="width:110px"></label><label>Non-Gies spots<input type="number" min="0" id="cnn" value="${+c.nn||0}" style="width:110px"></label>`:`<label>Advance top<input type="number" min="0" id="cn" value="${+c.n||0}" style="width:110px"></label>`}
+   <span class="note" style="align-self:center">The dashed line marks the cutoff.</span></div></div>
+  <div class="two"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Rankings</h2><div class="seg">${['all','gies','non'].map(p=>`<button data-p="${p}" class="${S.pool===p?'on':''}">${p==='all'?'All':p==='gies'?'Gies':'Non-Gies'}</button>`).join('')}</div></div>
+   <div class="scroll"><table class="stack"><thead><tr><th>Rank</th><th>Name</th><th>Major</th><th>Pool</th><th>Reviews</th><th class="n">Avg</th><th>Status</th></tr></thead><tbody>
+   ${show.map((r,i)=>`<tr class="${i===lastAdv?'cut':''}"><td class="n">${c.mode==='split'?r.prank:r.rank}</td><td><b>${esc(r.a.name)}</b></td><td>${esc(r.a.major)}</td><td style="white-space:nowrap">${r.g?'Gies':'Non-Gies'}</td><td>${(r.a.reviewers||[]).map(n=>esc(n)+(S.reviews[r.a.id+'__'+slug(n)]?' ✓':'')).join(', ')||'—'}</td><td class="n">${fmt(r.avg)}</td><td>${r.done<2?`<span class="pill warn">${r.done}/2 reviews</span>`:r.adv?'<span class="pill ok">Advancing</span>':'<span class="pill">Below cutoff</span>'}</td></tr>`).join('')}</tbody></table></div>
+   <div class="foot"><span class="note">Download the rankings as a spreadsheet.</span><button class="btn" id="csv">Download CSV</button></div></div>
+  <div class="card"><h2>Rush team</h2><table><thead><tr><th>Reviewer</th><th class="n">Done</th></tr></thead><tbody>${roster().map(n=>`<tr><td>${esc(n)}<div class="meter"><i style="width:${load[n].a?load[n].d/load[n].a*100:0}%"></i></div></td><td class="n">${load[n].d} / ${load[n].a}</td></tr>`).join('')||'<tr><td colspan="2" class="note">Add the rush team in Setup.</td></tr>'}</tbody></table></div></div>`}
+bind.progress=()=>{const c=S.cfg.cut;const save=async p=>{await setDoc('config/main',{...S.cfg,cut:{...c,...p}})};
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>save({mode:b.dataset.m}));document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.pool=b.dataset.p;render()});
+  [['#cn','n'],['#cng','ng'],['#cnn','nn']].forEach(([s,k])=>{const el=$(s);if(el)el.onchange=()=>save({[k]:Math.max(0,+el.value||0)})});
+  $('#csv').onclick=async()=>{const rows=[['Rank','Name','Email','Year','Major','Pool','Reviewer 1','Score 1','Reviewer 2','Score 2','Average','Status']];
+    ranked().forEach(r=>{const rv=(r.a.reviewers||[]).map(n=>[n,S.reviews[r.a.id+'__'+slug(n)]?.score??'']).flat();rows.push([r.rank,r.a.name,r.a.email||'',r.a.year||'',r.a.major||'',r.g?'Gies':'Non-Gies',...rv,...Array(4-rv.length).fill(''),r.avg==null?'':fmt(r.avg),r.done<2?'Pending':r.adv?'Advancing':'Below cutoff'])});
+    const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');dl('PCT_Rankings.csv',csv)}};
+async function dl(name,data){if(!S.dl){toast('Downloads aren\'t available in this view');return}try{await S.dl.save({filename:name,data});toast('Downloaded '+name)}catch(e){if(e.code!=='declined')toast('Download failed ('+e.code+')')}}
+
+/* ---------- delibs ---------- */
+const DF=[['name','Name'],['year','Year'],['major','Major'],['first','First round avg'],['final','Final round avg'],['pct','Percentile'],['referral','Referral'],['buddy','Social stage buddy'],['fInt','First round interviewers'],['xInt','Final round interviewers'],['redflag','Red flag']];
+const dRows=()=>Object.values(S.delibs).sort((x,y)=>(+y.pct||-1)-(+x.pct||-1)||String(x.name).localeCompare(y.name));
+const dGies=d=>d.pool?d.pool==='gies':isGies({major:d.major});
+function slideHTML(d){if(!d)return `<div class="slide"><div class="ph" style="left:25%;width:50%;top:30%;height:40%">Select a row to preview its slide</div></div>`;
+  const L=(k,v)=>`<p><b>${k}</b>: ${esc(v||'—')}</p>`;
+  return `<div class="slide"><div class="nm">${esc(d.name)}</div><div class="bdg">${dGies(d)?'GIES':'NON-GIES'}</div>${d.redflag?'<div class="bdg rfb">RED FLAG</div>':''}<div class="tx">${L('Year',d.year)}${L('Major',d.major)}${L('First Round Average',d.first)}${L('Final Round Average',d.final)}${L('Overall Percentile',d.pct)}<div class="gap"></div>${L('First Round Interviewers',d.fInt)}${L('Final Round Interviewers',d.xInt)}${L('Social Stage Buddy',d.buddy)}</div>
+   <div class="ph">${d.photo?`<img src="${rhqImg(d.photo)}" alt="">`:'No photo'}</div><div class="rf"><b>Referral:</b> ${esc(d.referral||'N/A')}</div></div>${d.redflag?`<p class="note" style="margin-top:8px"><b style="color:#B42318">Red flag:</b> ${esc(d.redflag)} <span style="color:var(--mut)">(goes in the slide's speaker notes, not on the slide)</span></p>`:''}`}
+function vDelibs(){const rows=dRows();const k=S.cfg.deck;const sel=S.delibs[S.sel]||rows[0];
+  return `<h1>Delibs</h1><p class="sub">One row per candidate. Year, major and pool come from the application. Use the import buttons for the grading portal export, the referrals sheet, the social stage buddy sheet, the interviewer file and the red flag form responses. Click a row to preview its slide.</p>
+  <div class="card" style="margin-bottom:18px"><div class="row"><button class="btn" id="pull">Add advancing applicants</button><button class="btn" id="addRow">Add a row</button><label class="btn fi" style="cursor:pointer">Import grading portal<input type="file" class="imp" data-k="portal" accept=".xlsx,.xls,.csv" hidden></label><label class="btn fi" style="cursor:pointer">Import referrals<input type="file" class="imp" data-k="referral" accept=".xlsx,.xls,.csv" hidden></label><label class="btn fi" style="cursor:pointer">Import social stage buddies<input type="file" class="imp" data-k="buddy" accept=".xlsx,.xls,.csv" hidden></label><label class="btn fi" style="cursor:pointer">Import interviewers<input type="file" class="imp" data-k="iv" accept=".xlsx,.xls,.csv" hidden></label><label class="btn fi rfi" style="cursor:pointer">Import red flags<input type="file" class="imp" data-k="redflag" accept=".xlsx,.xls,.csv" hidden></label>
+   ${S.assets?`<label class="btn fi" style="cursor:pointer">Upload headshots<input type="file" id="photos" accept="image/png,image/jpeg,image/webp" multiple hidden></label>`:''}</div>
+   ${S.portal?portalMap():''}<p class="note" style="margin:10px 0 0">${S.assets?'Name headshot files after the candidate (e.g. "Cassia Bonga.jpg") and they match automatically.':''}</p></div>
+  <div class="stack-s"><div class="card"><h2>${rows.length} candidate${rows.length===1?'':'s'}</h2>${rows.length?`<div class="scroll"><table class="dt"><thead><tr><th>Photo</th>${DF.map(f=>`<th>${f[1]}</th>`).join('')}<th>Pool</th><th></th></tr></thead><tbody>
+   ${rows.map(d=>`<tr data-id="${esc(d.id)}" class="${sel&&sel.id===d.id?'sel':''}${d.redflag?' flag':''}"><td>${d.photo?`<img class="thumb" src="${rhqImg(d.photo)}" alt="">`:'<span class="thumb"></span>'}</td>${DF.map(([f])=>`<td><input data-f="${f}" value="${esc(d[f])}" aria-label="${f}"></td>`).join('')}<td><select class="in" data-f="pool" style="min-width:110px;font-size:14px;padding:6px"><option value="">Auto (${dGies({major:d.major})?'Gies':'Non-Gies'})</option><option value="gies"${d.pool==='gies'?' selected':''}>Gies</option><option value="non"${d.pool==='non'?' selected':''}>Non-Gies</option></select></td><td><button class="btn" data-del aria-label="Remove row" style="min-height:34px;padding:4px 10px">✕</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty"><p>Click "Add advancing applicants" to start from your cutoff, or import the grading portal export.</p></div>'}</div>
+  <div class="two"><div class="card"><h2>Slide preview</h2>${slideHTML(sel)}</div>
+   <div class="card"><h2>Export delibs deck</h2><div class="row" style="margin-bottom:12px"><div class="seg"><button data-sp="1" class="${k.split?'on':''}">Split Gies / non-Gies</button><button data-sp="0" class="${!k.split?'on':''}">One deck order</button></div></div>
+   <div class="row"><label>Top % (by percentile)<input type="number" id="dtop" min="0" max="100" value="${+k.top}" style="width:120px"></label><label>Bottom %<input type="number" id="dbot" min="0" max="100" value="${+k.bottom}" style="width:120px"></label></div>
+   <p class="note">Each ${k.split?'pool':'deck'} runs top ${+k.top}% first, then a randomized middle, then the bottom ${+k.bottom}%, with a divider slide before each section. Anyone with a red flag is pulled out regardless of score and placed in one Red Flags section at the very end of the deck${k.split?', after both pools':''} (${rows.filter(d=>d.redflag).length} now).</p>
+   <button class="btn pri" id="export" ${rows.length?'':'disabled'}>Download .pptx</button> <span id="exMsg" class="note"></span></div></div></div>`}
+function portalMap(){const p=S.portal;const opt=(k)=>`<select class="in" data-pm="${k}"><option value="">—</option>${p.head.map(h=>`<option${p.map[k]===h?' selected':''}>${esc(h)}</option>`).join('')}</select>`;
+  return `<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><h3>${p.kind==='referral'?'Referrals':p.kind==='buddy'?'Social stage buddies':p.kind==='redflag'?'Red flags':p.kind==='iv'?'Interviewers':'Grading portal'}: match the columns in ${esc(p.file)} (${p.rows.length} rows)</h3><p class="note" style="margin:4px 0 0">${p.kind==='iv'?'If the file has one row per interview (an Interviewer column and a Round column), use those two; if it has first/final columns, use those. ':''}Leave anything the sheet doesn't have as —. If a name appears on several rows, the entries are combined.</p><div class="map">${(p.kind==='referral'?[['name','Candidate (PNM) name'],['referral','Referred by']]:p.kind==='buddy'?[['name','Candidate (PNM) name'],['buddy','Social stage buddy']]:p.kind==='redflag'?[['name','Candidate (PNM) name'],['redflag','Red flag details (optional)']]:p.kind==='iv'?[['name','Candidate (PNM) name'],['fInt','First round interviewers'],['xInt','Final round interviewers'],['ivr','Interviewer (one per row)'],['round','Round (one per row)']]:[['name','Candidate name'],['first','First round avg'],['final','Final round avg'],['pct','Percentile'],['fInt','First round interviewers'],['xInt','Final round interviewers']]).map(([k,l])=>`<label class="note">${l}${opt(k)}</label>`).join('')}</div>
+   <label class="note" style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="pmAdd" ${p.add?'checked':''}> Add people who aren't on the delibs list yet</label><div class="row"><button class="btn pri" id="pmGo">Merge into delibs</button><button class="btn" id="pmX">Cancel</button></div></div>`}
+function guess(head,pats){return head.find(h=>pats.some(p=>p.test(h)))||''}
+bind.delibs=()=>{const k=S.cfg.deck;
+  $('#pull').onclick=async()=>{const adv=ranked().filter(r=>r.adv);if(!adv.length){toast('No one is above the cutoff yet');return}let n=0;
+    for(const r of adv){const id=r.a.id;const ex=S.delibs[id]||Object.values(S.delibs).find(d=>norm(d.name)===norm(r.a.name));if(ex)continue;
+      await setDoc('delibs/'+id,{name:r.a.name,year:r.a.year||'',major:r.a.major||'',pool:r.a.pool||'',first:'',final:'',pct:'',fInt:'',xInt:'',buddy:'',referral:'',redflag:'',photo:''});n++}toast(n?`Added ${n} candidate${n>1?'s':''}`:'Everyone advancing is already here')};
+  $('#addRow').onclick=async()=>{const id='m-'+Date.now().toString(36);await setDoc('delibs/'+id,{name:'New candidate',year:'',major:'',first:'',final:'',pct:'',fInt:'',xInt:'',buddy:'',referral:'',redflag:'',photo:''});S.sel=id};
+  document.querySelectorAll('.imp').forEach(inp=>inp.onchange=async e=>{const kind=inp.dataset.k;const f=e.target.files[0];if(!f)return;try{const t=await readTable(f);const h=t.head;
+    S.portal={...t,file:f.name,map:{name:guess(h,[/^name$/i,/full.?name/i,/name/i]),first:guess(h,[/first/i,/round.?1/i]),final:guess(h,[/final/i,/round.?2/i]),pct:guess(h,[/percent/i,/pctl/i]),fInt:guess(h,[/first.*interview/i]),xInt:guess(h,[/final.*interview/i]),buddy:guess(h,[/buddy/i]),referral:guess(h,[/referr/i,/referred by/i]),redflag:guess(h,[/flag/i,/concern/i,/reason/i,/detail/i,/explain/i,/describe/i])}};const mp=S.portal.map;S.portal.kind=kind;if(kind!=='redflag')mp.redflag='';mp.ivr='';mp.round='';if(kind==='iv'){mp.name=guess(h,[/pnm/i,/candidate/i,/applicant/i,/rushee/i,/interviewee/i])||guess(h.filter(x=>!/interviewer/i.test(x)),[/name/i]);mp.fInt=guess(h,[/first.*interviewer/i,/round.?1.*interviewer/i,/interviewer.*(first|round.?1)/i]);mp.xInt=guess(h,[/final.*interviewer/i,/round.?2.*interviewer/i,/interviewer.*(final|round.?2)/i]);mp.ivr=(mp.fInt||mp.xInt)?'':guess(h,[/interviewer/i,/grader/i,/member/i,/brother/i,/active/i]);mp.round=guess(h,[/round/i,/stage/i]);if(mp.round===mp.fInt||mp.round===mp.xInt)mp.round=''}if(kind!=='portal'){['first','final','pct'].concat(kind==='iv'?[]:['fInt','xInt']).forEach(k=>mp[k]='');if(kind!=='buddy')mp.buddy='';if(kind!=='referral')mp.referral='';if(kind==='redflag'){mp.name=guess(h,[/pnm/i,/candidate/i,/applicant/i,/rushee/i,/who/i])||mp.name;mp.redflag=guess(h.filter(x=>x!==mp.name),[/flag/i,/concern/i,/reason/i,/detail/i,/explain/i,/describe/i,/happen/i,/why/i,/comment/i,/note/i])||[...h].reverse().find(x=>x!==mp.name&&!/time|date|email|your|submit|name/i.test(x))||''}if(!mp[kind]){const rest=h.filter(x=>x!==mp.name);if(rest.length===1)mp[kind]=rest[0]}}else{mp.buddy=mp.referral=''}S.portal.add=kind==='portal';if(mp.referral&&mp.name===mp.referral){mp.name=guess(h.filter(x=>x!==mp.referral),[/pnm/i,/candidate/i,/applicant/i,/name/i])}render()}catch(err){toast('Could not read that file')}});
+  if(S.portal){document.querySelectorAll('[data-pm]').forEach(s=>s.onchange=()=>{S.portal.map[s.dataset.pm]=s.value});$('#pmX').onclick=()=>{S.portal=null;render()};
+    $('#pmAdd').onchange=e=>{S.portal.add=e.target.checked};
+    $('#pmGo').onclick=async()=>{const p=S.portal,m=p.map;if(!m.name){toast('Pick the candidate name column');return}let up=0,add=0,miss=0;const TXT=['fInt','xInt','buddy','referral'];const agg={};
+      for(const r of p.rows){const nm=String(r[m.name]||'').trim();if(!nm)continue;const k=norm(nm);const g=agg[k]||(agg[k]={nm,patch:{}});
+        if(p.kind==='iv'&&m.ivr){const v=String(r[m.ivr]||'').trim();if(v){const rd=m.round?String(r[m.round]||''):'';const f=/final|2|second|last/i.test(rd)?'xInt':'fInt';const cur=g.patch[f]?g.patch[f].split(', '):[];v.split(/\s*[,;]\s*/).forEach(x=>{if(x&&!cur.includes(x))cur.push(x)});g.patch[f]=cur.join(', ')}}
+        if(p.kind==='redflag'){const v=m.redflag?String(r[m.redflag]||'').trim():'';const cur=g.patch.redflag?g.patch.redflag.split(' | '):[];const x=v||'Red flag submitted';if(!cur.includes(x))cur.push(x);g.patch.redflag=cur.join(' | ');continue}
+        ['first','final','pct','fInt','xInt','buddy','referral'].forEach(f=>{const v=m[f]?String(r[m[f]]||'').trim():'';if(!v)return;
+          if(TXT.includes(f)){const cur=g.patch[f]?g.patch[f].split(', '):[];v.split(/\s*[,;]\s*/).forEach(x=>{if(x&&!cur.includes(x))cur.push(x)});g.patch[f]=cur.join(', ')}else g.patch[f]=v})}
+      for(const {nm,patch} of Object.values(agg)){if(p.kind==='redflag'){const ex0=Object.values(S.delibs).find(d=>norm(d.name)===norm(nm));if(ex0&&ex0.redflag){const old=ex0.redflag.split(' | ');patch.redflag.split(' | ').forEach(x=>{if(!old.includes(x))old.push(x)});patch.redflag=old.filter(x=>x!=='Red flag submitted'||old.length===1).join(' | ')}}const ex=Object.values(S.delibs).find(d=>norm(d.name)===norm(nm));const ap=Object.values(S.apps).find(a=>norm(a.name)===norm(nm));
+        if(ex){const {id,...b}=ex;await setDoc('delibs/'+id,{...b,...patch});up++}else if(p.add){const id=ap?ap.id:'p-'+slug(nm);await setDoc('delibs/'+id,{name:nm,year:ap?.year||'',major:ap?.major||'',pool:ap?.pool||'',first:'',final:'',pct:'',fInt:'',xInt:'',buddy:'',referral:'',redflag:'',photo:'',...patch});add++}else miss++}
+      S.portal=null;toast(`Updated ${up}`+(add?`, added ${add}`:'')+(miss?` · ${miss} not on the delibs list`:''));render()}}
+  const ph=$('#photos');if(ph)ph.onchange=async e=>{const fs=[...e.target.files];let ok=0,miss=[];
+    for(const f of fs){const key=norm(f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '));const d=Object.values(S.delibs).find(x=>norm(x.name)===key)||Object.values(S.delibs).find(x=>key&&norm(x.name).split(' ').every(w=>key.includes(w)));
+      if(!d){miss.push(f.name);continue}try{const up=await S.assets.upload(f);const {id,...b}=d;await setDoc('delibs/'+id,{...b,photo:up.id});ok++}catch(err){miss.push(f.name)}}
+    toast(`Matched ${ok} photo${ok===1?'':'s'}`+(miss.length?` · no match: ${miss.slice(0,3).join(', ')}${miss.length>3?'…':''}`:''))};
+  document.querySelectorAll('.dt tbody tr').forEach(tr=>{const id=tr.dataset.id;tr.onclick=e=>{if(e.target.closest('input,select,button'))return;S.sel=id;render()};
+    tr.querySelectorAll('[data-f]').forEach(inp=>inp.onchange=async()=>{const d=S.delibs[id];if(!d)return;const {id:_,...b}=d;S.sel=id;await setDoc('delibs/'+id,{...b,[inp.dataset.f]:inp.value.trim()})});
+    tr.querySelector('[data-del]').onclick=async()=>{if(await ask('Remove this row?',`${S.delibs[id]?.name} will be taken off the delibs list.`,'Remove'))await delDoc('delibs/'+id)}});
+  const saveDeck=p=>setDoc('config/main',{...S.cfg,deck:{...k,...p}});document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>saveDeck({split:b.dataset.sp==='1'}));
+  $('#dtop').onchange=e=>saveDeck({top:Math.min(100,Math.max(0,+e.target.value||0))});$('#dbot').onchange=e=>saveDeck({bottom:Math.min(100,Math.max(0,+e.target.value||0))});
+  $('#export').onclick=exportDeck};
+function order(list,k){const s=[...list].sort((x,y)=>(parseFloat(y.pct)||-1)-(parseFloat(x.pct)||-1)||(parseFloat(y.first)||-1)-(parseFloat(x.first)||-1));const n=s.length;
+  let t=Math.round(n*k.top/100),b=Math.round(n*k.bottom/100);if(t+b>n)b=Math.max(0,n-t);const mid=s.slice(t,n-b);for(let i=mid.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mid[i],mid[j]]=[mid[j],mid[i]]}
+  return [[`Top ${k.top}%`,s.slice(0,t)],['Middle (randomized)',mid],[`Bottom ${k.bottom}%`,s.slice(n-b)]].filter(x=>x[1].length)}
+async function b64(id){const u=rhqImg(id);if(u)return u;try{const r=await fetch('/_blob/'+id);if(!r.ok)return null;const bl=await r.blob();return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(bl)})}catch(e){return null}}
+async function exportDeck(){const msg=$('#exMsg');const k=S.cfg.deck;try{msg.textContent='Building deck…';const P=await PPTlib();const p=new P();p.layout='LAYOUT_WIDE';
+  const all=dRows();const rows=all.filter(d=>!d.redflag);const flagged=all.filter(d=>d.redflag);const groups=(k.split?[['Gies',rows.filter(dGies)],['Non-Gies',rows.filter(d=>!dGies(d))]]:[['All candidates',rows]]).filter(g=>g[1].length).map(([gn,list])=>[gn,order(list,k)]);
+  if(flagged.length)groups.push(['Red Flags',[['Flagged by members (regardless of score)',flagged]]]);
+  const T={fontFace:'Times New Roman',color:'000000'};let made=0;
+  for(const [gn,secs] of groups)for(const [sec,items] of secs){const dv=p.addSlide();dv.background={color:'13294B'};
+    dv.addText(gn,{x:0.8,y:2.4,w:11.7,h:1,fontFace:'Times New Roman',fontSize:44,color:'FFFFFF',bold:true});dv.addText(`${sec} · ${items.length} candidate${items.length>1?'s':''}`,{x:0.8,y:3.4,w:11.7,h:0.7,fontFace:'Arial',fontSize:22,color:'C9D6E8'});
+    for(const d of items){const s=p.addSlide();s.background={color:'D9EAD3'};
+      s.addText(d.name||'',{x:0,y:0.3,w:13.33,h:0.95,align:'center',fontSize:40,...T});
+      s.addText(dGies(d)?'GIES':'NON-GIES',{x:10.2,y:0.3,w:2.5,h:0.8,align:'center',valign:'middle',fontFace:'Arial',bold:true,fontSize:16,color:'222222',fill:{color:'F3F0EA'},line:{color:'A0A0A0',width:1}});if(d.redflag){s.addText('RED FLAG',{x:0.6,y:0.3,w:2.3,h:0.8,align:'center',valign:'middle',fontFace:'Arial',bold:true,fontSize:16,color:'FFFFFF',fill:{color:'B42318'}});s.addNotes('Red flag: '+d.redflag)}
+      const ln=(k2,v,br=true)=>[{text:k2,options:{bold:true}},{text:': '+(v||'—'),options:{breakLine:br}}];
+      s.addText([...ln('Year',d.year),...ln('Major',d.major),...ln('First Round Average',d.first),...ln('Final Round Average',d.final),...ln('Overall Percentile',d.pct),{text:' ',options:{breakLine:true}},...ln('First Round Interviewers',d.fInt),...ln('Final Round Interviewers',d.xInt),...ln('Social Stage Buddy',d.buddy,false)],
+        {x:1.05,y:1.55,w:6.6,h:4.8,valign:'top',fontSize:22,paraSpaceAfter:3,...T});
+      const img=d.photo?await b64(d.photo):null;
+      if(img)s.addImage({data:img,x:7.95,y:1.6,w:4.45,h:4.4,sizing:{type:'cover',w:4.45,h:4.4}});else s.addText('No photo',{x:7.95,y:1.6,w:4.45,h:4.4,align:'center',fontFace:'Arial',fontSize:14,color:'5D6B58',fill:{color:'C9D6C4'}});
+      s.addText([{text:'Referral',options:{bold:true}},{text:': '+(d.referral||'N/A')}],{x:7.95,y:6.2,w:4.45,h:0.5,align:'center',fontSize:18,...T});made++}}
+  const blob=await p.write({outputType:'blob'});msg.textContent=`${made} candidate slides ready.`;await dl('PCT_Delibs_Deck.pptx',blob)}catch(e){msg.textContent='';toast('Could not build the deck — check your connection and try again')}}
+
+/* ---------- setup ---------- */
+function vSetup(){const c=S.cfg;const im=S.imp;
+  return `<h1>Setup</h1><p class="sub">Add the rush team, import applications from the Google Form, and assign 2 reviewers to each one.</p><div class="two"><div class="stack-s">
+  <div class="card"><h2>1. Import applications</h2><p class="note" style="margin-top:0">In the responses Google Sheet, choose <b>File → Download → Comma-separated values (.csv)</b> or <b>Microsoft Excel (.xlsx)</b>, then upload it here. Re-importing updates people already imported (matched by email, then name) and keeps their reviews.</p>
+   <label class="btn pri" style="cursor:pointer">Choose responses file<input type="file" id="impF" accept=".csv,.xlsx,.xls" hidden></label>
+   ${im?`<div style="margin-top:16px"><h3>Match the form's columns (${im.rows.length} responses)</h3><div class="map">${[['name','Full name'],['first','First name (if split)'],['last','Last name (if split)'],['email','Email'],['year','Year'],['major','Major']].map(([k,l])=>`<label class="note">${l}<select class="in" data-im="${k}"><option value="">—</option>${im.head.map(h=>`<option${im.map[k]===h?' selected':''}>${esc(h)}</option>`).join('')}</select></label>`).join('')}</div>
+    <h3 style="margin-bottom:8px">Essay questions shown to reviewers</h3><div class="checks">${im.head.map(h=>`<label><input type="checkbox" data-es="${esc(h)}" ${im.essays.includes(h)?'checked':''}> ${esc(h)}</label>`).join('')}</div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="impGo">Import ${im.rows.length} applications</button><button class="btn" id="impX">Cancel</button></div></div>`:''}</div>
+  <div class="card"><h2>2. Assign reviewers</h2><p class="note" style="margin-top:0">Gives every application 2 reviewers, balancing the load. Applications that already have reviewers keep them. Anyone who clicks "I know this person" is never reassigned to that applicant.</p><button class="btn pri" id="assign">Assign reviewers</button></div>
+  <div class="card"><h2>Data</h2><p class="note" style="margin-top:0">${Object.keys(S.apps).length} applications · ${Object.keys(S.reviews).length} reviews · ${Object.keys(S.delibs).length} delibs rows</p><div class="row"><button class="btn" id="sample">Load sample data</button><button class="btn red" id="wipe">Clear all rush data</button></div></div></div>
+  <div class="stack-s"><div class="card"><h2>Rush team</h2><p class="note" style="margin-top:0">One name per line, including the VPM. Each person picks their name under "Reviewing as".</p><textarea id="ros" rows="9">${esc(roster().join('\n'))}</textarea><button class="btn pri" id="rosS" style="margin-top:10px">Save rush team</button></div>
+  <div class="card"><h2>Gies majors</h2><p class="note" style="margin-top:0">A major containing any of these words counts as Gies. You can override any candidate on the Delibs tab.</p><textarea id="gk" rows="5">${esc((c.gies||DEF_GIES).join('\n'))}</textarea><button class="btn" id="gkS" style="margin-top:10px">Save list</button></div></div></div>`}
+bind.setup=()=>{$('#impF').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const t=await readTable(f);const h=t.head;
+    const map={name:guess(h,[/full.?name/i,/^name$/i,/^name\b/i]),first:guess(h,[/first.?name/i,/preferred/i]),last:guess(h,[/last.?name/i]),email:guess(h,[/e-?mail/i]),year:guess(h,[/year/i,/class standing/i,/grad/i]),major:guess(h,[/major/i])};
+    if(map.name)map.first=map.last='';const used=Object.values(map);
+    const essays=h.filter(x=>!used.includes(x)&&!/timestamp|phone|netid|uin|pronoun|linkedin|resume|photo|picture/i.test(x)&&t.rows.some(r=>words(r[x])>=25));S.imp={...t,map,essays};render()}catch(err){toast('Could not read that file')}};
+  if(S.imp){document.querySelectorAll('[data-im]').forEach(s=>s.onchange=()=>{S.imp.map[s.dataset.im]=s.value});document.querySelectorAll('[data-es]').forEach(cb=>cb.onchange=()=>{const k=cb.dataset.es;S.imp.essays=cb.checked?[...S.imp.essays,k]:S.imp.essays.filter(x=>x!==k)});
+    $('#impX').onclick=()=>{S.imp=null;render()};$('#impGo').onclick=async()=>{const {rows,map:m,essays}=S.imp;if(!m.name&&!m.first){toast('Pick the name column');return}
+      $('#impGo').disabled=true;let n=0;for(const r of rows){const name=(m.name?r[m.name]:[r[m.first],r[m.last]].filter(Boolean).join(' ')).trim();if(!name)continue;const email=m.email?r[m.email]:'';
+        const ex=Object.values(S.apps).find(a=>(email&&a.email&&a.email.toLowerCase()===email.toLowerCase())||norm(a.name)===norm(name));const id=ex?ex.id:slug(email||name);
+        await setDoc('apps/'+id,{name,email,year:m.year?r[m.year]:'',major:m.major?r[m.major]:'',essays:essays.map(q=>({q,a:r[q]||''})),reviewers:ex?.reviewers||[],recused:ex?.recused||[],pool:ex?.pool||''});n++}
+      S.imp=null;toast(`Imported ${n} applications`);if(roster().length>=2)await assignAll();render()}}
+  $('#assign').onclick=assignAll;
+  $('#rosS').onclick=async()=>{const R=[...new Set($('#ros').value.split('\n').map(s=>s.trim()).filter(Boolean))];await setDoc('config/main',{...S.cfg,roster:R});toast('Rush team saved')};
+  $('#gkS').onclick=async()=>{await setDoc('config/main',{...S.cfg,gies:$('#gk').value.split('\n').map(s=>s.trim()).filter(Boolean)});toast('Saved')};
+  $('#wipe').onclick=async()=>{if(!await ask('Clear all rush data?','This deletes every application, review and delibs row for everyone. The rush team list and settings stay. This can\'t be undone.','Delete everything'))return;
+    for(const id of Object.keys(S.reviews))await delDoc('reviews/'+id);for(const id of Object.keys(S.apps))await delDoc('apps/'+id);for(const id of Object.keys(S.delibs))await delDoc('delibs/'+id);toast('Cleared')};
+  $('#sample').onclick=loadSample};
+async function loadSample(){if(Object.keys(S.apps).length&&!await ask('Add sample data?','Sample applicants will be added next to your real ones. Clear them later with "Clear all rush data".','Add samples'))return;
+  const team=roster().length>=2?roster():['Cassia B','Avery K','Jordan M','Priya S','Marcus T','Elena R'];if(roster().length<2)await setDoc('config/main',{...S.cfg,roster:team});
+  const Q=['Why do you want to join Phi Chi Theta?','Describe a time you took initiative on a team.','What would you contribute to our chapter?'];
+  const P=[['Jamie Carter','Freshman','Finance'],['Cassia Bonga','Sophomore','Psychology'],['Ethan Liu','Freshman','Accountancy'],['Sofia Ramirez','Sophomore','Marketing'],['Noah Patel','Freshman','Computer Science'],['Grace Kim','Freshman','Information Systems'],['Daniel Okafor','Sophomore','Economics'],['Ava Thompson','Freshman','Supply Chain Management'],['Lucas Moreno','Freshman','Statistics'],['Hannah Brooks','Sophomore','Management'],['Isaiah Grant','Freshman','Political Science'],['Mia Chen','Freshman','Operations Management']];
+  const A=['I want to join PCT because I am looking for people who push each other to grow. At my first info session I met members who were honest about the time commitment and still lit up talking about the chapter, and that combination is exactly what I want around me for the next three years.','Last semester our group project stalled when two members stopped responding. I set up a shared tracker, split the remaining work by everyone\'s schedule, and checked in twice a week. We turned it in early and our professor used our tracker as an example for the next section.','I would bring consistency and a willingness to take on the unglamorous work: running sign-up sheets, following up with speakers, keeping notes. I also want to help newer members find the resources it took me a while to discover.'];
+  for(const [i,[name,year,major]] of P.entries())await setDoc('apps/sample-'+slug(name),{name,email:slug(name).replace('-','.')+'@illinois.edu',year,major,essays:Q.map((q,j)=>({q,a:A[j]})),reviewers:[],recused:[],pool:'',sample:true});
+  toast('Added 12 sample applicants');setTimeout(async()=>{const asg=await assignAll()||{};let i=0;
+    for(const id of Object.keys(asg).filter(k=>k.startsWith('sample-')).slice(0,10))for(const n of asg[id].filter(n=>n!==me)){const a={id};await setDoc('reviews/'+a.id+'__'+slug(n),{appId:a.id,reviewer:n,score:4+((i++*7)%7),comment:'',at:Date.now()})}},1500)}
+
+/* ---------- boot ---------- */
+function route(){const h=location.hash.slice(1);S.view=['review','progress','delibs','setup'].includes(h)?h:'review';render()}
+addEventListener('hashchange',route);
+$('#meSel').onchange=e=>{me=e.target.value;try{localStorage.setItem('rh-me',me)}catch(_){}S.idx=0;render()};
+route();
+(async()=>{const c=window.claude;if(!c?.use){S.tried=true;render();return}
+  const [db,assets,dlc]=await Promise.all([c.use('db'),c.use('assets').catch(()=>null),c.use('downloads').catch(()=>null)]);S.assets=assets;S.dl=dlc;S.tried=true;
+  if(!db){render();return}S.db=db;S.lt=setTimeout(()=>{if(!S.loaded){$('#main').insertAdjacentHTML('afterbegin','<div class="banner">Shared data is taking a while to load — it may be out of date.</div>')}},10000);
+  db.doc('config/main').onSnapshot(d=>{if(d.exists)S.cfg={...S.cfg,...d.data()};S.loaded=true;render()},e=>toast('Live updates stopped ('+e.code+')'));
+  listen('apps','apps');listen('reviews','reviews');listen('delibs','delibs');render();
+  try{if(!localStorage.getItem('rhq-seeded')){localStorage.setItem('rhq-seeded','1');setTimeout(()=>{if(!Object.keys(S.apps).length)loadSample()},600)}}catch(e){}})();
+}
+</script>
+</body>
+</html>
