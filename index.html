@@ -153,7 +153,7 @@ async function readTable(file){const X=await XLSXlib();const wb=X.read(await fil
 const roster=()=>S.cfg.roster||[];
 function isGies(a){if(!a)return false;if(a.pool==='gies')return true;if(a.pool==='non')return false;const m=(a.major||'').toLowerCase();return (S.cfg.gies||DEF_GIES).some(k=>k&&m.includes(k.toLowerCase()))}
 function revsFor(id){return Object.values(S.reviews).filter(r=>r.appId===id&&r.score)}
-function stats(a){const rs=revsFor(a.id);const avg=rs.length?rs.reduce((s,r)=>s+r.score,0)/rs.length:null;return {rs,avg,done:rs.length}}
+function stats(a){const rs=revsFor(a.id);const avg=rs.length?rs.reduce((s,r)=>s+r.score,0)/rs.length:null;return {rs,avg,done:rs.length,need:Math.max(2,(a.reviewers||[]).length)}}
 function ranked(){const list=Object.values(S.apps).map(a=>({a,...stats(a),g:isGies(a)}));
   list.sort((x,y)=>(y.avg??-1)-(x.avg??-1)||x.a.name.localeCompare(y.a.name));
   const c=S.cfg.cut||{};let gi=0,ni=0;list.forEach((r,i)=>{r.rank=i+1;r.prank=r.g?++gi:++ni;
@@ -219,26 +219,42 @@ bind.review=()=>{const a=S.cur;document.querySelectorAll('[data-f]').forEach(b=>
     await setDoc('reviews/'+a.id+'__'+slug(me),{appId:a.id,reviewer:me,score:d.score,comment:d.comment.trim(),at:Date.now()});delete S.draft[a.id];
     toast('Saved');if(S.filter==='all'||was)S.idx++;render();scrollTo(0,0)}};
 
-function vProgress(){const L=ranked();const c=S.cfg.cut;const tot=L.length;const full=L.filter(r=>r.done>=2).length;const revs=L.reduce((s,r)=>s+r.done,0);
+function discCard(L){const gap=+(S.cfg.gap??3);const rows=L.filter(r=>r.rs.length>=2).map(r=>{const sc=r.rs.map(x=>x.score);return {...r,gap:Math.max(...sc)-Math.min(...sc)}}).filter(r=>r.gap>=gap)
+    .sort((x,y)=>((x.a.reviewers||[]).length>2)-((y.a.reviewers||[]).length>2)||y.gap-x.gap||x.a.name.localeCompare(y.a.name));
+  const rev=(a,n)=>{const v=S.reviews[a.id+'__'+slug(n)];return `<div><b>${esc(n)}</b>: ${v?`<b>${v.score}</b>${v.comment?` <span class="note">“${esc(v.comment)}”</span>`:''}`:'<span class="pill warn">pending</span>'}</div>`};
+  return `<div class="card" style="margin-bottom:18px"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">Grading Discrepancies <span class="pill${rows.length?' warn':''}" style="margin-left:6px">${rows.length}</span></h2>
+   <div style="display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)"><label for="gap" style="display:inline">Flag gaps of</label><input type="number" id="gap" min="1" max="9" value="${gap}" style="width:70px"><span>points or more</span></div></div>
+   <p class="note" style="margin-top:0">Applications where reviewers' scores are ${gap}+ points apart. Add a 3rd reviewer to break the tie; the average then uses all three scores.</p>
+   ${rows.length?`<div class="scroll"><table class="stack"><thead><tr><th>Name</th><th>Scores</th><th class="n">Gap</th><th class="n">Avg</th><th></th></tr></thead><tbody>${rows.map(r=>{const rv=(r.a.reviewers||[]);const has3=rv.length>2;
+     return `<tr><td><b>${esc(r.a.name)}</b><div class="note">${esc(r.a.major||'')}</div></td><td>${rv.map(n=>rev(r.a,n)).join('')}</td><td class="n"><b>${r.gap}</b></td><td class="n">${fmt(r.avg)}</td><td>${has3?(r.done>=r.need?'<span class="pill ok">Tiebreaker done</span>':'<span class="pill">3rd reviewer added</span>'):`<button class="btn" data-add3="${esc(r.a.id)}">Add 3rd reviewer</button>`}</td></tr>`}).join('')}</tbody></table></div>`:`<p class="note" style="margin:0">No discrepancies right now.</p>`}</div>`}
+async function add3(id){const a=S.apps[id];if(!a)return;const R=roster();const cur=(a.reviewers||[]);const rec=a.recused||[];
+  const load=Object.fromEntries(R.map(n=>[n,0]));Object.values(S.apps).forEach(x=>(x.reviewers||[]).forEach(n=>{if(n in load)load[n]++}));
+  const c=R.filter(n=>!cur.includes(n)&&!rec.includes(n)).sort((x,y)=>load[x]-load[y]||Math.random()-.5)[0];
+  if(!c){toast('No one else on the rush team is available to review this one');return}
+  const {id:_,...body}=a;await setDoc('apps/'+id,{...body,reviewers:[...cur,c]});toast(`${c} added as 3rd reviewer for ${a.name}`)}
+function vProgress(){const L=ranked();const c=S.cfg.cut;const tot=L.length;const full=L.filter(r=>r.done>=r.need).length;const revs=L.reduce((s,r)=>s+Math.min(r.done,r.need),0);const needT=L.reduce((s,r)=>s+r.need,0);
   const show=L.filter(r=>S.pool==='all'||(S.pool==='gies')===r.g);
   if(!tot)return `<h1>Progress</h1><div class="card empty"><h2>No applications yet</h2><p>Import applications in Setup.</p></div>`;
   const adv=L.filter(r=>r.adv).length;const load={};roster().forEach(n=>load[n]={a:0,d:0});Object.values(S.apps).forEach(a=>(a.reviewers||[]).forEach(n=>{if(load[n]){load[n].a++;if(S.reviews[a.id+'__'+slug(n)])load[n].d++}}));
   let lastAdv=-1;show.forEach((r,i)=>{if(r.adv)lastAdv=i});
-  return `<h1>${full===tot?'Every application is fully reviewed':`${full} of ${tot} applications fully reviewed`}</h1><p class="sub">Rankings update live as the rush team saves scores. Each application needs 2 reviews.</p>
-  <div class="stats"><div class="card stat"><b>${tot}</b><span>applications</span></div><div class="card stat"><b>${Math.round(revs/(tot*2)*100)}%</b><span>of ${tot*2} reviews done</span></div><div class="card stat"><b>${adv}</b><span>above the cutoff</span></div><div class="card stat"><b>${L.filter(r=>r.g).length} / ${L.filter(r=>!r.g).length}</b><span>Gies / non-Gies</span></div></div>
+  return `<h1>${full===tot?'Every application is fully reviewed':`${full} of ${tot} applications fully reviewed`}</h1><p class="sub">Rankings update live as the rush team saves scores. Each application needs 2 reviews, or 3 if it gets a tiebreaker.</p>
+  <div class="stats"><div class="card stat"><b>${tot}</b><span>applications</span></div><div class="card stat"><b>${Math.round(revs/needT*100)}%</b><span>of ${needT} reviews done</span></div><div class="card stat"><b>${adv}</b><span>above the cutoff</span></div><div class="card stat"><b>${L.filter(r=>r.g).length} / ${L.filter(r=>!r.g).length}</b><span>Gies / non-Gies</span></div></div>
   <div class="card" style="margin-bottom:18px"><h2>Cutoff</h2><div class="row"><div class="seg"><button data-m="combined" class="${c.mode!=='split'?'on':''}">One pool</button><button data-m="split" class="${c.mode==='split'?'on':''}">Split by pool</button></div>
    ${c.mode==='split'?`<label>Gies spots<input type="number" min="0" id="cng" value="${+c.ng||0}" style="width:110px"></label><label>Non-Gies spots<input type="number" min="0" id="cnn" value="${+c.nn||0}" style="width:110px"></label>`:`<label>Advance top<input type="number" min="0" id="cn" value="${+c.n||0}" style="width:110px"></label>`}
    <span class="note" style="align-self:center">The dashed line marks the cutoff.</span></div></div>
+  ${discCard(L)}
   <div class="two"><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Rankings</h2><div class="seg">${['all','gies','non'].map(p=>`<button data-p="${p}" class="${S.pool===p?'on':''}">${p==='all'?'All':p==='gies'?'Gies':'Non-Gies'}</button>`).join('')}</div></div>
    <div class="scroll"><table class="stack"><thead><tr><th>Rank</th><th>Name</th><th>Major</th><th>Pool</th><th>Reviews</th><th class="n">Avg</th><th>Status</th></tr></thead><tbody>
-   ${show.map((r,i)=>`<tr class="${i===lastAdv?'cut':''}"><td class="n">${c.mode==='split'?r.prank:r.rank}</td><td><b>${esc(r.a.name)}</b></td><td>${esc(r.a.major)}</td><td style="white-space:nowrap">${r.g?'Gies':'Non-Gies'}</td><td>${(r.a.reviewers||[]).map(n=>esc(n)+(S.reviews[r.a.id+'__'+slug(n)]?' ✓':'')).join(', ')||'—'}</td><td class="n">${fmt(r.avg)}</td><td>${r.done<2?`<span class="pill warn">${r.done}/2 reviews</span>`:r.adv?'<span class="pill ok">Advancing</span>':'<span class="pill">Below cutoff</span>'}</td></tr>`).join('')}</tbody></table></div>
+   ${show.map((r,i)=>`<tr class="${i===lastAdv?'cut':''}"><td class="n">${c.mode==='split'?r.prank:r.rank}</td><td><b>${esc(r.a.name)}</b></td><td>${esc(r.a.major)}</td><td style="white-space:nowrap">${r.g?'Gies':'Non-Gies'}</td><td>${(r.a.reviewers||[]).map(n=>esc(n)+(S.reviews[r.a.id+'__'+slug(n)]?' ✓':'')).join(', ')||'—'}</td><td class="n">${fmt(r.avg)}</td><td>${r.done<r.need?`<span class="pill warn">${r.done}/${r.need} reviews</span>`:r.adv?'<span class="pill ok">Advancing</span>':'<span class="pill">Below cutoff</span>'}</td></tr>`).join('')}</tbody></table></div>
    <div class="foot"><span class="note">Download the rankings as a spreadsheet.</span><button class="btn" id="csv">Download CSV</button></div></div>
   <div class="card"><h2>Rush team</h2><table><thead><tr><th>Reviewer</th><th class="n">Done</th></tr></thead><tbody>${roster().map(n=>`<tr><td>${esc(n)}<div class="meter"><i style="width:${load[n].a?load[n].d/load[n].a*100:0}%"></i></div></td><td class="n">${load[n].d} / ${load[n].a}</td></tr>`).join('')||'<tr><td colspan="2" class="note">Add the rush team in Setup.</td></tr>'}</tbody></table></div></div>`}
 bind.progress=()=>{const c=S.cfg.cut;const save=async p=>{await setDoc('config/main',{...S.cfg,cut:{...c,...p}})};
-  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>save({mode:b.dataset.m}));document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.pool=b.dataset.p;render()});
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>save({mode:b.dataset.m}));
+  const g=$('#gap');if(g)g.onchange=()=>{S.cfg={...S.cfg,gap:Math.min(9,Math.max(1,Math.round(+g.value||3)))};setDoc('config/main',S.cfg)};
+  document.querySelectorAll('[data-add3]').forEach(b=>b.onclick=()=>{b.disabled=true;add3(b.dataset.add3)});document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.pool=b.dataset.p;render()});
   [['#cn','n'],['#cng','ng'],['#cnn','nn']].forEach(([s,k])=>{const el=$(s);if(el)el.onchange=()=>save({[k]:Math.max(0,+el.value||0)})});
-  $('#csv').onclick=async()=>{const rows=[['Rank','Name','Email','Year','Major','Pool','Reviewer 1','Score 1','Reviewer 2','Score 2','Average','Status']];
-    ranked().forEach(r=>{const rv=(r.a.reviewers||[]).map(n=>[n,S.reviews[r.a.id+'__'+slug(n)]?.score??'']).flat();rows.push([r.rank,r.a.name,r.a.email||'',r.a.year||'',r.a.major||'',r.g?'Gies':'Non-Gies',...rv,...Array(4-rv.length).fill(''),r.avg==null?'':fmt(r.avg),r.done<2?'Pending':r.adv?'Advancing':'Below cutoff'])});
+  $('#csv').onclick=async()=>{const rows=[['Rank','Name','Email','Year','Major','Pool','Reviewer 1','Score 1','Reviewer 2','Score 2','Reviewer 3','Score 3','Average','Status']];
+    ranked().forEach(r=>{const rv=(r.a.reviewers||[]).map(n=>[n,S.reviews[r.a.id+'__'+slug(n)]?.score??'']).flat();rows.push([r.rank,r.a.name,r.a.email||'',r.a.year||'',r.a.major||'',r.g?'Gies':'Non-Gies',...rv,...Array(Math.max(0,6-rv.length)).fill(''),r.avg==null?'':fmt(r.avg),r.done<r.need?'Pending':r.adv?'Advancing':'Below cutoff'])});
     const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');dl('PCT_Rankings.csv',csv)}};
 async function dl(name,data){if(!S.dl){toast('Downloads aren\'t available in this view');return}try{await S.dl.save({filename:name,data});toast('Downloaded '+name)}catch(e){if(e.code!=='declined')toast('Download failed ('+e.code+')')}}
 
